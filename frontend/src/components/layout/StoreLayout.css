@@ -312,12 +312,12 @@
 /* Professional 3-Column Store Footer */
 .site-footer {
   background: linear-gradient(180deg, #f7fbf8 0%, #eef5f0 100%);
-  border-top: 2px solid rgba(23, 107, 58, 0.18);
+  border-top: 5px solid rgba(23, 107, 58, 0.18);
   margin-top: 48px;
 }
 
 .site-footer__inner {
-  padding-top: 44px;
+  padding-top: 75px;
   padding-bottom: 36px;
   display: grid;
   grid-template-columns: 1fr;
@@ -374,4 +374,15 @@ a.site-footer__link:hover {
   justify-content: space-between;
   align-items: center;
   gap: 10px;
+}
+/* FORCE SPACE ABOVE FOOTER CONTENT */
+
+.site-footer {
+  padding-top: 10px !important;
+}
+
+.site-footer__inner {
+  padding-top: 15px !important;
+  padding-bottom: 36px !important;
+  box-sizing: border-box;
 }

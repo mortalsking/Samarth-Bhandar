@@ -421,3 +421,66 @@
   border: 0;
   display: block;
 }
+
+/* Wider rounded-square promo images */
+
+.promo-card__image {
+  display: block;
+  width: 125px !important;
+  height: 110px !important;
+  object-fit: cover;
+  border-radius: 17px;
+  overflow: hidden;
+  border: 3px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.10);
+}
+
+@media (max-width: 700px) {
+  .promo-card__image {
+    width: 95px !important;
+    height: 85px !important;
+  }
+}
+/* PROMO CARD IMAGES - PERFECT SQUARE */
+
+.promo-card__visual {
+  width: 140px !important;
+  min-width: 140px !important;
+  height: 140px !important;
+  flex: 0 0 140px !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.promo-card__image {
+  display: block !important;
+  width: 130px !important;
+  min-width: 130px !important;
+  max-width: 130px !important;
+  height: 130px !important;
+  min-height: 130px !important;
+  max-height: 130px !important;
+  aspect-ratio: 1 / 1 !important;
+  object-fit: cover !important;
+  border-radius: 18px !important;
+  box-sizing: border-box;
+}
+
+@media (max-width: 700px) {
+  .promo-card__visual {
+    width: 105px !important;
+    min-width: 105px !important;
+    height: 105px !important;
+    flex-basis: 105px !important;
+  }
+
+  .promo-card__image {
+    width: 100px !important;
+    min-width: 100px !important;
+    max-width: 100px !important;
+    height: 100px !important;
+    min-height: 100px !important;
+    max-height: 100px !important;
+  }
+}
