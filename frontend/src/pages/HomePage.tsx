@@ -99,6 +99,7 @@ export const HomePage: React.FC = () => {
             return true;
         }
       })
+      .sort((a, b) => Number(Boolean(b.imageUrl)) - Number(Boolean(a.imageUrl)))
       .slice(0, 8);
   }, [activeProducts, activeTab]);
 
@@ -345,7 +346,7 @@ export const HomePage: React.FC = () => {
                 </a>
               </div>
 
-              <div className="promo-card__visual">
+              <div className="promo-card__visual promo-card__visual--truck">
                 <img
                   src={deliveryTruck}
                   alt="Grocery delivery truck"

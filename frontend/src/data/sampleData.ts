@@ -8,6 +8,20 @@ import type {
   StoreSettings,
 } from '@shared/schemas';
 
+import toorDaalImg from '../assets/products/toor-daal.png';
+import aashirvaadAtta1kgImg from '../assets/products/aashirvaad-atta-1kg.png';
+import aashirvaadAtta5kgImg from '../assets/products/aashirvaad-atta-5kg.png';
+import patanjaliSoapImg from '../assets/products/patanjali-aloevera-soap-150g.png';
+import aquafinaWaterImg from '../assets/products/aquafina-water-1l.png';
+import arielWashImg from '../assets/products/ariel-perfect-wash-1kg.png';
+import balajiNachosImg from '../assets/products/balaji-hot-nachos-42g.png';
+import cadbury5StarImg from '../assets/products/cadbury-5star-35g.png';
+import cycleAgarbattiImg from '../assets/products/cycle-agarbatti-250g.png';
+import laysCreamOnionImg from '../assets/products/lays-cream-onion-24g.png';
+import parleNiceImg from '../assets/products/parle-nice-biscuit-68g.png';
+import pitambariDishwashImg from '../assets/products/pitambari-dishwash-500ml.png';
+import poteMasalaImg from '../assets/products/pote-aagri-koli-masala-100g.png';
+
 export const SAMPLE_CATEGORIES: Category[] = [
   {
     id: 'groceries-staples',
@@ -75,6 +89,28 @@ const SNAPSHOT_TIME = '2026-12-16T09:30:00+05:30';
  */
 export const SAMPLE_PRODUCTS: Product[] = [
   // Featured Homemade / Local items (managed independently from ERP imports)
+  {
+    id: 'local-toor-daal-1kg',
+    sku: null,
+    companyName: 'Samarth Local Pack',
+    name: 'Unpolished Toor Dal (Local Pack)',
+    slug: 'unpolished-toor-dal-local',
+    categoryId: 'homemade-local',
+    description: 'Clean, protein-rich local toor dal packed in hygienic 1 kg pouches. Sample pricing — confirm batch rate in Admin.',
+    unit: '1 KG',
+    mrp: 19000,
+    sellingPrice: 17500,
+    stockQuantity: 18,
+    availability: 'IN_STOCK',
+    source: 'LOCAL',
+    isFeaturedLocal: true,
+    isHandmadeConfirmed: false,
+    imageUrl: toorDaalImg,
+    isImagePlaceholder: false,
+    active: true,
+    createdAt: SNAPSHOT_TIME,
+    updatedAt: SNAPSHOT_TIME,
+  },
   {
     id: 'local-amboli-peeth-500',
     sku: null,
@@ -179,8 +215,8 @@ export const SAMPLE_PRODUCTS: Product[] = [
     stockQuantity: 12,
     availability: 'IN_STOCK',
     source: 'ERP_EXCEL',
-    imageUrl: null,
-    isImagePlaceholder: true,
+    imageUrl: aashirvaadAtta5kgImg,
+    isImagePlaceholder: false,
     active: true,
     lastImportedAt: SNAPSHOT_TIME,
     importBatchId: 'BATCH-SAMPLE-20261216',
@@ -201,8 +237,8 @@ export const SAMPLE_PRODUCTS: Product[] = [
     stockQuantity: 14,
     availability: 'IN_STOCK',
     source: 'ERP_EXCEL',
-    imageUrl: null,
-    isImagePlaceholder: true,
+    imageUrl: aashirvaadAtta1kgImg,
+    isImagePlaceholder: false,
     active: true,
     lastImportedAt: SNAPSHOT_TIME,
     importBatchId: 'BATCH-SAMPLE-20261216',
@@ -223,8 +259,8 @@ export const SAMPLE_PRODUCTS: Product[] = [
     stockQuantity: 10,
     availability: 'IN_STOCK',
     source: 'ERP_EXCEL',
-    imageUrl: null,
-    isImagePlaceholder: true,
+    imageUrl: poteMasalaImg,
+    isImagePlaceholder: false,
     active: true,
     lastImportedAt: SNAPSHOT_TIME,
     importBatchId: 'BATCH-SAMPLE-20261216',
@@ -289,8 +325,8 @@ export const SAMPLE_PRODUCTS: Product[] = [
     stockQuantity: 23,
     availability: 'IN_STOCK',
     source: 'ERP_EXCEL',
-    imageUrl: null,
-    isImagePlaceholder: true,
+    imageUrl: parleNiceImg,
+    isImagePlaceholder: false,
     active: true,
     lastImportedAt: SNAPSHOT_TIME,
     importBatchId: 'BATCH-SAMPLE-20261216',
@@ -311,8 +347,8 @@ export const SAMPLE_PRODUCTS: Product[] = [
     stockQuantity: 16,
     availability: 'IN_STOCK',
     source: 'ERP_EXCEL',
-    imageUrl: null,
-    isImagePlaceholder: true,
+    imageUrl: cadbury5StarImg,
+    isImagePlaceholder: false,
     active: true,
     lastImportedAt: SNAPSHOT_TIME,
     importBatchId: 'BATCH-SAMPLE-20261216',
@@ -333,8 +369,8 @@ export const SAMPLE_PRODUCTS: Product[] = [
     stockQuantity: 80,
     availability: 'IN_STOCK',
     source: 'ERP_EXCEL',
-    imageUrl: null,
-    isImagePlaceholder: true,
+    imageUrl: laysCreamOnionImg,
+    isImagePlaceholder: false,
     active: true,
     lastImportedAt: SNAPSHOT_TIME,
     importBatchId: 'BATCH-SAMPLE-20261216',
@@ -355,8 +391,8 @@ export const SAMPLE_PRODUCTS: Product[] = [
     stockQuantity: 37,
     availability: 'IN_STOCK',
     source: 'ERP_EXCEL',
-    imageUrl: null,
-    isImagePlaceholder: true,
+    imageUrl: balajiNachosImg,
+    isImagePlaceholder: false,
     active: true,
     lastImportedAt: SNAPSHOT_TIME,
     importBatchId: 'BATCH-SAMPLE-20261216',
@@ -377,8 +413,8 @@ export const SAMPLE_PRODUCTS: Product[] = [
     stockQuantity: 26,
     availability: 'IN_STOCK',
     source: 'ERP_EXCEL',
-    imageUrl: null,
-    isImagePlaceholder: true,
+    imageUrl: aquafinaWaterImg,
+    isImagePlaceholder: false,
     active: true,
     lastImportedAt: SNAPSHOT_TIME,
     importBatchId: 'BATCH-SAMPLE-20261216',
@@ -421,8 +457,8 @@ export const SAMPLE_PRODUCTS: Product[] = [
     stockQuantity: 9,
     availability: 'IN_STOCK',
     source: 'ERP_EXCEL',
-    imageUrl: null,
-    isImagePlaceholder: true,
+    imageUrl: arielWashImg,
+    isImagePlaceholder: false,
     active: true,
     lastImportedAt: SNAPSHOT_TIME,
     importBatchId: 'BATCH-SAMPLE-20261216',
@@ -443,8 +479,8 @@ export const SAMPLE_PRODUCTS: Product[] = [
     stockQuantity: 15,
     availability: 'IN_STOCK',
     source: 'ERP_EXCEL',
-    imageUrl: null,
-    isImagePlaceholder: true,
+    imageUrl: pitambariDishwashImg,
+    isImagePlaceholder: false,
     active: true,
     lastImportedAt: SNAPSHOT_TIME,
     importBatchId: 'BATCH-SAMPLE-20261216',
@@ -465,8 +501,8 @@ export const SAMPLE_PRODUCTS: Product[] = [
     stockQuantity: 19,
     availability: 'IN_STOCK',
     source: 'ERP_EXCEL',
-    imageUrl: null,
-    isImagePlaceholder: true,
+    imageUrl: patanjaliSoapImg,
+    isImagePlaceholder: false,
     active: true,
     lastImportedAt: SNAPSHOT_TIME,
     importBatchId: 'BATCH-SAMPLE-20261216',
@@ -487,8 +523,8 @@ export const SAMPLE_PRODUCTS: Product[] = [
     stockQuantity: 16,
     availability: 'IN_STOCK',
     source: 'ERP_EXCEL',
-    imageUrl: null,
-    isImagePlaceholder: true,
+    imageUrl: cycleAgarbattiImg,
+    isImagePlaceholder: false,
     active: true,
     lastImportedAt: SNAPSHOT_TIME,
     importBatchId: 'BATCH-SAMPLE-20261216',
