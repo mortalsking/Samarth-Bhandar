@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
-import { Camera, Plus } from 'lucide-react';
+import { Camera, Plus, X } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { formatRupees, rupeesToPaise } from '../../utils/money';
+import { isSupabaseConfigured } from '../../lib/supabase';
+import { uploadProductImage } from '../../services/dbService';
 
 export const AdminProductsPage: React.FC = () => {
   const { products, categories, saveLocalProduct, toggleProductActive } = useStore();
@@ -16,13 +18,35 @@ export const AdminProductsPage: React.FC = () => {
   const [stockQty, setStockQty] = useState('');
   const [description, setDescription] = useState('');
   const [isHandmadeConfirmed, setIsHandmadeConfirmed] = useState(false);
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
   const visibleProducts = products.filter((p) =>
     sourceTab === 'ALL' ? true : p.source === sourceTab,
   );
 
-  const handleCreateLocal = (e: React.FormEvent) => {
+  const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setFormError('Please select a valid image file (PNG, JPG, WebP).');
+      return;
+    }
+    setFormError(null);
+    setPhotoFile(file);
+    const reader = new FileReader();
+    reader.onload = () => setPhotoPreviewUrl(typeof reader.result === 'string' ? reader.result : null);
+    reader.readAsDataURL(file);
+  };
+
+  const clearPhoto = () => {
+    setPhotoFile(null);
+    setPhotoPreviewUrl(null);
+  };
+
+  const handleCreateLocal = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
 
@@ -41,28 +65,46 @@ export const AdminProductsPage: React.FC = () => {
       return;
     }
 
-    const parsedStock = stockQty.trim() === '' ? null : Number(stockQty);
-    saveLocalProduct({
-      name: name.trim(),
-      categoryId,
-      unit: unit.trim() || 'pack',
-      mrp: rupeesToPaise(mrpVal),
-      sellingPrice: rupeesToPaise(spVal),
-      stockQuantity: parsedStock,
-      availability:
-        parsedStock === null ? 'UNKNOWN' : parsedStock <= 0 ? 'OUT_OF_STOCK' : parsedStock <= 5 ? 'LIMITED' : 'IN_STOCK',
-      description: description.trim(),
-      isHandmadeConfirmed,
-      isFeaturedLocal: true,
-    });
+    setIsUploading(true);
+    let finalImageUrl: string | null = photoPreviewUrl;
+    try {
+      if (photoFile && isSupabaseConfigured) {
+        finalImageUrl = await uploadProductImage(
+          photoFile,
+          `local-${name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+        );
+      }
 
-    setName('');
-    setMrpRupees('');
-    setSellingRupees('');
-    setStockQty('');
-    setDescription('');
-    setIsHandmadeConfirmed(false);
-    setShowAddForm(false);
+      const parsedStock = stockQty.trim() === '' ? null : Number(stockQty);
+      saveLocalProduct({
+        name: name.trim(),
+        categoryId,
+        unit: unit.trim() || 'pack',
+        mrp: rupeesToPaise(mrpVal),
+        sellingPrice: rupeesToPaise(spVal),
+        stockQuantity: parsedStock,
+        availability:
+          parsedStock === null ? 'UNKNOWN' : parsedStock <= 0 ? 'OUT_OF_STOCK' : parsedStock <= 5 ? 'LIMITED' : 'IN_STOCK',
+        description: description.trim(),
+        isHandmadeConfirmed,
+        isFeaturedLocal: true,
+        imageUrl: finalImageUrl,
+        isImagePlaceholder: !finalImageUrl,
+      });
+
+      setName('');
+      setMrpRupees('');
+      setSellingRupees('');
+      setStockQty('');
+      setDescription('');
+      setIsHandmadeConfirmed(false);
+      clearPhoto();
+      setShowAddForm(false);
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : 'Failed to upload product photo.');
+    } finally {
+      setIsUploading(false);
+    }
   };
 
   return (
@@ -179,6 +221,47 @@ export const AdminProductsPage: React.FC = () => {
             />
           </div>
 
+          <div className="field-group">
+            <label className="field-label" htmlFor="lp-photo">
+              Product Photo {isSupabaseConfigured ? '(Uploads to Supabase Storage)' : '(Preview)'}
+            </label>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.85rem' }}>
+              <input
+                id="lp-photo"
+                type="file"
+                accept="image/*"
+                className="field-input"
+                style={{ flex: '1 1 240px', paddingTop: '0.45rem' }}
+                onChange={handlePhotoChange}
+              />
+              {photoPreviewUrl && (
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                  <img
+                    src={photoPreviewUrl}
+                    alt="Product preview"
+                    style={{
+                      width: 56,
+                      height: 56,
+                      objectFit: 'contain',
+                      borderRadius: 'var(--radius-default)',
+                      border: '1px solid var(--outline-variant)',
+                      background: '#FFFFFF',
+                      padding: 4,
+                    }}
+                  />
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm"
+                    onClick={clearPhoto}
+                    aria-label="Remove selected photo"
+                  >
+                    <X size={15} />
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+
           <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.9rem', fontSize: '0.9rem' }}>
             <input
               type="checkbox"
@@ -190,8 +273,8 @@ export const AdminProductsPage: React.FC = () => {
 
           {formError && <div className="field-error" style={{ marginBottom: '0.75rem' }}>{formError}</div>}
 
-          <button type="submit" className="btn btn-primary btn-sm">
-            Save Local Product
+          <button type="submit" className="btn btn-primary btn-sm" disabled={isUploading}>
+            {isUploading ? 'Uploading Photo & Saving...' : 'Save Local Product'}
           </button>
         </form>
       )}

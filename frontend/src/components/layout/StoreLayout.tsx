@@ -3,6 +3,7 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Heart, MapPin, Menu, MessageCircle, Phone, Search, ShoppingBag, X } from 'lucide-react';
 import { BrandLogo } from '../common/BrandLogo';
 import { useStore } from '../../context/StoreContext';
+import { useAuth } from '../../context/AuthContext';
 import { CartDrawer } from '../cart/CartDrawer';
 import { formatRupees } from '../../utils/money';
 import './StoreLayout.css';
@@ -52,6 +53,7 @@ const NAV_ITEMS: NavItem[] = [
 
 export const StoreLayout: React.FC = () => {
   const { products, cartCount, deliveryAreas, storeSettings } = useStore();
+  const { user, isAdmin, signOut } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -151,7 +153,30 @@ export const StoreLayout: React.FC = () => {
             <span className="utility-bar__sep">|</span>
             <a href={`tel:+${cleanPhone}`}>Call: {displayPhone}</a>
             <span className="utility-bar__sep">|</span>
-            <Link to="/admin">Admin</Link>
+            {user ? (
+              <>
+                <Link to={isAdmin ? '/admin' : '/account'}>
+                  {isAdmin ? 'Admin Dashboard' : 'My Account'}
+                </Link>
+                <span className="utility-bar__sep">|</span>
+                <button
+                  type="button"
+                  onClick={signOut}
+                  style={{
+                    background: 'none',
+                    border: 0,
+                    padding: 0,
+                    fontSize: '12px',
+                    color: 'var(--on-surface-variant)',
+                    cursor: 'pointer',
+                  }}
+                >
+                  Sign Out
+                </button>
+              </>
+            ) : (
+              <Link to="/login">Sign In</Link>
+            )}
           </div>
         </div>
       </div>
@@ -331,8 +356,27 @@ export const StoreLayout: React.FC = () => {
             <Link to="/checkout" className="site-nav__link">
               Checkout
             </Link>
+            {user ? (
+              <>
+                <Link to={isAdmin ? '/admin' : '/account'} className="site-nav__link">
+                  {isAdmin ? 'Admin Dashboard' : 'My Account'}
+                </Link>
+                <button
+                  type="button"
+                  onClick={signOut}
+                  className="site-nav__link"
+                  style={{ background: 'none', border: 0, textAlign: 'left', cursor: 'pointer' }}
+                >
+                  Sign Out
+                </button>
+              </>
+            ) : (
+              <Link to="/login" className="site-nav__link">
+                Sign In / Sign Up
+              </Link>
+            )}
             <Link to="/admin" className="site-nav__link">
-              Admin Preview
+              Admin
             </Link>
           </nav>
         )}

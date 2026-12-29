@@ -1,9 +1,38 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, MessageCircle, QrCode, ShieldCheck, Upload } from 'lucide-react';
+import { CheckCircle2, Edit3, MessageCircle, QrCode, ShieldCheck, Upload } from 'lucide-react';
 import type { Order, PaymentMethod } from '@shared/schemas';
 import { useStore } from '../context/StoreContext';
+import { useAuth } from '../context/AuthContext';
 import { formatRupees } from '../utils/money';
+
+const SAVED_CUSTOMER_KEY = 'sb_saved_customer_v1';
+
+interface SavedCustomerDetails {
+  customerName: string;
+  customerPhone: string;
+  deliveryAddress: string;
+  deliveryLandmark: string;
+  selectedAreaId: string;
+}
+
+function loadSavedCustomer(): SavedCustomerDetails | null {
+  try {
+    const raw = localStorage.getItem(SAVED_CUSTOMER_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<SavedCustomerDetails>;
+    if (!parsed.customerName || !parsed.customerPhone) return null;
+    return {
+      customerName: parsed.customerName,
+      customerPhone: parsed.customerPhone,
+      deliveryAddress: parsed.deliveryAddress ?? '',
+      deliveryLandmark: parsed.deliveryLandmark ?? '',
+      selectedAreaId: parsed.selectedAreaId ?? '',
+    };
+  } catch {
+    return null;
+  }
+}
 
 export const CheckoutPage: React.FC = () => {
   const {
@@ -13,13 +42,31 @@ export const CheckoutPage: React.FC = () => {
     calculateCheckoutSummary,
     submitOrder,
   } = useStore();
+  const { user } = useAuth();
 
   const activeAreas = useMemo(() => deliveryAreas.filter((a) => a.active), [deliveryAreas]);
-  const [selectedAreaId, setSelectedAreaId] = useState<string>(activeAreas[0]?.id ?? '');
-  const [customerName, setCustomerName] = useState('');
-  const [customerPhone, setCustomerPhone] = useState('');
-  const [deliveryAddress, setDeliveryAddress] = useState('');
-  const [deliveryLandmark, setDeliveryLandmark] = useState('');
+  const savedCustomer = useMemo(() => loadSavedCustomer(), []);
+  const hasCompleteSavedDetails = Boolean(
+    savedCustomer?.customerName &&
+      savedCustomer?.customerPhone &&
+      (savedCustomer?.selectedAreaId === 'area-store-pickup' ||
+        (savedCustomer?.deliveryAddress ?? '').trim().length >= 8),
+  );
+
+  const [isEditingAddress, setIsEditingAddress] = useState<boolean>(!hasCompleteSavedDetails);
+  const [selectedAreaId, setSelectedAreaId] = useState<string>(
+    savedCustomer?.selectedAreaId && activeAreas.some((a) => a.id === savedCustomer.selectedAreaId)
+      ? savedCustomer.selectedAreaId
+      : (activeAreas[0]?.id ?? ''),
+  );
+  const [customerName, setCustomerName] = useState(
+    savedCustomer?.customerName ?? user?.fullName ?? '',
+  );
+  const [customerPhone, setCustomerPhone] = useState(
+    savedCustomer?.customerPhone ?? user?.phone ?? '',
+  );
+  const [deliveryAddress, setDeliveryAddress] = useState(savedCustomer?.deliveryAddress ?? '');
+  const [deliveryLandmark, setDeliveryLandmark] = useState(savedCustomer?.deliveryLandmark ?? '');
   const [orderNotes, setOrderNotes] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('COD');
   const [upiTransactionNote, setUpiTransactionNote] = useState('');
@@ -85,7 +132,24 @@ export const CheckoutPage: React.FC = () => {
     }
 
     setFormErrors(errs);
-    if (Object.keys(errs).length > 0) return;
+    if (Object.keys(errs).length > 0) {
+      setIsEditingAddress(true);
+      return;
+    }
+
+    // Save customer details locally so repeat purchases skip straight to payment
+    try {
+      const toSave: SavedCustomerDetails = {
+        customerName: customerName.trim(),
+        customerPhone: customerPhone.trim(),
+        deliveryAddress: deliveryAddress.trim(),
+        deliveryLandmark: deliveryLandmark.trim(),
+        selectedAreaId,
+      };
+      localStorage.setItem(SAVED_CUSTOMER_KEY, JSON.stringify(toSave));
+    } catch {
+      // Ignore storage quota errors
+    }
 
     const order = submitOrder({
       idempotencyKey,
@@ -255,8 +319,57 @@ export const CheckoutPage: React.FC = () => {
         >
           {/* Left column: Customer & Payment */}
           <div className="paper-panel" style={{ padding: '1.4rem' }}>
-            <h2 style={{ fontSize: '1.2rem', marginBottom: '1rem' }}>1. Customer &amp; Delivery Details</h2>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '0.5rem',
+                marginBottom: '1rem',
+              }}
+            >
+              <h2 style={{ fontSize: '1.2rem', margin: 0 }}>1. Customer &amp; Delivery Details</h2>
+              {hasCompleteSavedDetails && !isEditingAddress && (
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => setIsEditingAddress(true)}
+                >
+                  <Edit3 size={14} aria-hidden="true" />
+                  Edit Details
+                </button>
+              )}
+            </div>
 
+            {!isEditingAddress && hasCompleteSavedDetails ? (
+              <div
+                className="paper-panel-dashed"
+                style={{
+                  padding: '1rem',
+                  marginBottom: '1.25rem',
+                  background: 'var(--tint-mint)',
+                  display: 'grid',
+                  gap: '0.35rem',
+                  fontSize: '0.92rem',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', color: 'var(--primary)', fontWeight: 700, fontSize: '0.82rem' }}>
+                  <CheckCircle2 size={15} aria-hidden="true" />
+                  Saved from your last order — proceed straight to payment!
+                </div>
+                <div><strong>{customerName}</strong> · {customerPhone}</div>
+                <div style={{ color: 'var(--on-surface-variant)' }}>
+                  {summary.area?.name}
+                </div>
+                <div style={{ color: 'var(--on-surface-variant)' }}>
+                  {selectedAreaId === 'area-store-pickup'
+                    ? 'Self-Pickup at Samarth Bhandar Counter'
+                    : deliveryAddress}
+                  {deliveryLandmark ? ` (${deliveryLandmark})` : ''}
+                </div>
+              </div>
+            ) : (
+              <>
             <div className="field-group">
               <label htmlFor="chk-name" className="field-label">
                 Full Name *
@@ -344,6 +457,8 @@ export const CheckoutPage: React.FC = () => {
                 onChange={(e) => setDeliveryLandmark(e.target.value)}
               />
             </div>
+              </>
+            )}
 
             <div className="field-group">
               <label htmlFor="chk-notes" className="field-label">
